@@ -1,0 +1,48 @@
+
+name: Continuous Quality Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality-validation:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Validate Required Files
+        run: |
+          test -f README.md
+          test -f Task1_Validation_Criteria.md
+          test -f Task2_Automated_Validation_Checks.md
+          test -f Task3_Continuous_Validation_Evidence.md
+          echo "All required lab files exist."
+
+      - name: Validate Quality Criteria
+        run: |
+          grep -qi "Functional Correctness" Task1_Validation_Criteria.md
+          grep -qi "Security" Task1_Validation_Criteria.md
+          grep -qi "Reliability" Task1_Validation_Criteria.md
+          grep -qi "Performance" Task1_Validation_Criteria.md
+          grep -qi "Maintainability" Task1_Validation_Criteria.md
+          grep -qi "Usability" Task1_Validation_Criteria.md
+          echo "All required quality attributes are documented."
+
+      - name: Validate Evidence Documentation
+        run: |
+          grep -qi "Validation Test Results" Task3_Continuous_Validation_Evidence.md
+          grep -qi "Software Version" Task3_Continuous_Validation_Evidence.md
+          grep -qi "Pipeline Execution Status" Task3_Continuous_Validation_Evidence.md
+          echo "Evidence documentation validated."
+
+      - name: Pipeline Summary
+        run: |
+          echo "## Continuous Validation Summary" >> $GITHUB_STEP_SUMMARY
+          echo "- Required files: Passed" >> $GITHUB_STEP_SUMMARY
+          echo "- Quality criteria documentation: Passed" >> $GITHUB_STEP_SUMMARY
+          echo "- Evidence documentation: Passed" >> $GITHUB_STEP_SUMMARY
